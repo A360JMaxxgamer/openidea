@@ -1,0 +1,33 @@
+id = "marco.csproj-loader"
+name = "C# Project Loader"
+version = "0.1.0"
+description = "Loads C# projects into Roslyn on demand: opening a .cs file loads its nearest .csproj and that project's ProjectReferences, without any .sln. Made for large monorepos."
+authors = ["Marco Hamann Zurheide"]
+license = "Apache-2.0"
+categories = ["languages"]
+engines.openidea = "^1.9"
+wasm = "dist/plugin.wasm"
+activation = ["on-event:file-opened", "on-event:editor-focused", "on-schedule:60", "on-command:*"]
+
+[capabilities]
+required = ["events", "project.read", "lsp:roslyn-language-server"]
+
+[capabilities.reasons]
+events = "Notices when a C# file is opened."
+"project.read" = "Finds .csproj files and reads their ProjectReferences."
+"lsp:roslyn-language-server" = "Asks Roslyn to load exactly the projects you work in (project/open)."
+
+[[contributes.commands]]
+id = "load-current"
+title = "C# Loader: Load Project of Current File"
+category = "C# Loader"
+
+[[contributes.commands]]
+id = "load-all"
+title = "C# Loader: Load All Projects in Repository"
+category = "C# Loader"
+
+[[contributes.commands]]
+id = "show"
+title = "C# Loader: Show Loaded Projects"
+category = "C# Loader"
