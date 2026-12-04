@@ -43,13 +43,10 @@ pub fn is_under(path: &str, dir: &str) -> bool {
 /// like the directory wins, then the alphabetically first one.
 pub fn nearest_project<'a>(file: &str, projects: &'a [String]) -> Option<&'a String> {
     let file = normalize(file);
-    projects
-        .iter()
-        .filter(|p| is_under(&file, parent(p)))
-        .max_by(|a, b| {
-            let depth = |p: &str| parent(p).len();
-            depth(a).cmp(&depth(b)).then_with(|| named_like_dir(a).cmp(&named_like_dir(b))).then_with(|| b.cmp(a))
-        })
+    projects.iter().filter(|p| is_under(&file, parent(p))).max_by(|a, b| {
+        let depth = |p: &str| parent(p).len();
+        depth(a).cmp(&depth(b)).then_with(|| named_like_dir(a).cmp(&named_like_dir(b))).then_with(|| b.cmp(a))
+    })
 }
 
 fn named_like_dir(project: &str) -> bool {

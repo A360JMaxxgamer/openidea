@@ -199,7 +199,10 @@ mod plugin_tests {
         let host = MockHost::install().with_capabilities(&["events", "project.read", "lsp:roslyn-language-server"]);
         host.add_file("services/Api/Api.csproj", r#"<ProjectReference Include="..\..\shared\Core\Core.csproj" />"#);
         host.add_file("services/Api/Controllers/Foo.cs", "class Foo {}");
-        host.add_file("services/Worker/Worker.csproj", r#"<ProjectReference Include="../../shared/Core/Core.csproj" />"#);
+        host.add_file(
+            "services/Worker/Worker.csproj",
+            r#"<ProjectReference Include="../../shared/Core/Core.csproj" />"#,
+        );
         host.add_file("services/Worker/Job.cs", "class Job {}");
         host.add_file("shared/Core/Core.csproj", "<Project />");
         host.add_file("shared/Unused/Unused.csproj", "<Project />");
@@ -227,7 +230,8 @@ mod plugin_tests {
         let host = host();
         host.set_language_server_response(SERVER, "initialize", "{}");
         let mut plugin = CsprojLoader::default();
-        plugin.handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
+        plugin
+            .handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
         assert_eq!(sent(&host), [vec!["services/Api/Api.csproj", "shared/Core/Core.csproj"]]);
 
         // The second service only adds itself: Core is already loaded.
@@ -235,7 +239,8 @@ mod plugin_tests {
         assert_eq!(sent(&host)[1], ["services/Worker/Worker.csproj"]);
 
         // Opening the same project again sends nothing.
-        plugin.handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
+        plugin
+            .handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
         assert_eq!(sent(&host).len(), 2);
     }
 
@@ -243,7 +248,8 @@ mod plugin_tests {
     fn waits_for_roslyn_to_start() {
         let host = host();
         let mut plugin = CsprojLoader::default();
-        plugin.handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
+        plugin
+            .handle_events(&[Event::FileOpened("/project/services/Api/Controllers/Foo.cs".into())], &host.invocation());
         assert!(host.language_server_notifications().is_empty(), "Roslyn isn't running yet");
 
         host.set_language_server_response(SERVER, "initialize", "{}");
